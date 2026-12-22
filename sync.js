@@ -86,6 +86,11 @@ export const media = {
   saved: async id => { const r = await get('media', id); return !!r?.blob; }
 };
 
+/** How many pages and files are on this device but not in Drive yet. */
+export const unsent = async () => [...await all('pages'), ...await all('media')].filter(r => r.dirty).length;
+/** Removes the journal from this device. The copy in Drive is not touched. */
+export async function wipe() { clearTimeout(timer); again = false; keep.set('token', null); const d = await DB, tx = d.transaction(['pages', 'media'], 'readwrite'); tx.objectStore('pages').clear(); tx.objectStore('media').clear(); await new Promise(r => tx.oncomplete = tx.onabort = r); for (const k of Object.keys(localStorage)) if (/^(mj-|journal-)/.test(k)) localStorage.removeItem(k); }
+
 /* ---------- signing in to Google ---------- */
 const API = self.__driveApi || 'https://www.googleapis.com/drive/v3', UP = self.__driveUpload || 'https://www.googleapis.com/upload/drive/v3', SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const say = (code, message) => Object.assign(new Error(message || code), { code });

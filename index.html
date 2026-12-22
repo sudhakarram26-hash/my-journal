@@ -15,13 +15,25 @@
 @font-face{font-family:Kalam;font-weight:400;font-display:swap;src:url(kalam-400.woff2) format("woff2")}
 @font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(kalam-700.woff2) format("woff2")}
 @font-face{font-family:Kavivanar;font-display:swap;src:url(kavivanar-tamil.woff2) format("woff2")}
-:root{color-scheme:light dark;--paper:light-dark(#fffefa,#26232d);--rule:light-dark(#c9dcec,#3c3b4d);--edge:light-dark(#f2a3a3,#7d4550);--pen:light-dark(#1b3272,#dbe4ff);--ink:light-dark(#2a2433,#efeaf4);--soft:light-dark(#665e70,#b2aabd);--L:34px}
+@font-face{font-family:"Kavivanar small";font-display:swap;src:url(kavivanar-tamil.woff2) format("woff2");size-adjust:80%}
+@font-face{font-family:Caveat;font-weight:400;font-display:swap;src:url(caveat-400.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(caveat-700.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400 700;font-display:swap;src:url(patrick-hand.woff2) format("woff2")}
+@font-face{font-family:"Courier Prime";font-weight:400;font-display:swap;src:url(courier-prime-400.woff2) format("woff2")}
+@font-face{font-family:"Courier Prime";font-weight:700;font-display:swap;src:url(courier-prime-700.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400;font-display:swap;src:url(lora-400.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:700;font-display:swap;src:url(lora-700.woff2) format("woff2")}
+@font-face{font-family:"Mukta Malar";font-weight:400;font-display:swap;src:url(mukta-tamil-400.woff2) format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D,U+25CC}
+@font-face{font-family:"Mukta Malar";font-weight:700;font-display:swap;src:url(mukta-tamil-700.woff2) format("woff2");unicode-range:U+0B80-0BFF,U+200C-200D,U+25CC}
+@font-face{font-family:"Mukta Malar";font-weight:400;font-display:swap;src:url(mukta-400.woff2) format("woff2");unicode-range:U+0000-0B7F,U+2000-200B,U+2010-22FF}
+@font-face{font-family:"Mukta Malar";font-weight:700;font-display:swap;src:url(mukta-700.woff2) format("woff2");unicode-range:U+0000-0B7F,U+2000-200B,U+2010-22FF}
+:root{color-scheme:light dark;--font:Kalam,Kavivanar;--paper:light-dark(#fffefa,#26232d);--rule:light-dark(#c9dcec,#3c3b4d);--edge:light-dark(#f2a3a3,#7d4550);--pen:light-dark(#1b3272,#dbe4ff);--ink:light-dark(#2a2433,#efeaf4);--soft:light-dark(#665e70,#b2aabd);--L:34px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-seg=daily]{--desk:light-dark(#83cdef,#17455a);--on:light-dark(#0b2a39,#f2fbff);--cover:light-dark(#0b5a78,#0b2c3b);--acc:light-dark(#0b5a78,#8fd3f2);--hi:light-dark(#ffe980,#6a5c14)}
 body[data-seg=win]{--desk:light-dark(#ff9d7d,#70301e);--on:light-dark(#3b0e04,#fff3ee);--cover:light-dark(#a83216,#3d150a);--acc:light-dark(#a83216,#ffab8f);--hi:light-dark(#ffd3c2,#6b3325)}
 body[data-seg=wish]{--desk:#3a2256;--on:#fbf2ff;--cover:light-dark(#7a2a6b,#1c0f2c);--acc:light-dark(#7a2a6b,#eeb0e0);--hi:light-dark(#f3d9f0,#5b3458)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--desk);color:var(--ink);font:18px/var(--L) Kalam,Kavivanar,"Segoe Print","Bradley Hand",cursive;overflow-x:clip}
+body{margin:0;background:var(--desk);color:var(--ink);font:18px/var(--L) var(--font),"Segoe Print","Bradley Hand",cursive;overflow-x:clip}
 h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-weight:700}
 button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;border-radius:0}button{cursor:pointer;min-height:44px;border-radius:10px;padding:0 8px}
 .text{color:var(--acc);font-weight:700;font-size:17px}.text:hover{text-decoration:underline}
@@ -40,20 +52,20 @@ nav button[aria-selected=true]{background:var(--paper)!important;color:var(--ink
 #index{display:none}body.idx #index{display:flex}body.idx #page{display:none}
 .leaf::before{content:"";position:absolute;left:-20px;top:24px;bottom:24px;width:36px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Ccircle cx='30' cy='17' r='4.5' fill='%2300000055'/%3E%3Crect x='4' y='13' width='27' height='7' rx='3.5' fill='%23b9bcc4'/%3E%3Crect x='4' y='13' width='27' height='3' rx='1.5' fill='%23eef0f4'/%3E%3C/svg%3E") repeat-y;pointer-events:none}
 @media(min-width:940px){.book{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#index,body.idx #page{display:flex}#index{border-radius:10px 4px 4px 10px;padding:var(--L) 36px 12px 30px}#index::before{display:none}#page{box-shadow:inset 14px 0 16px -14px #0004;padding-left:38px}#toindex,#topage{display:none}}
-@media(max-width:560px){nav{padding-inline:4px}nav button{padding-inline:11px;font-size:17px}.book{padding:8px 6px 8px 12px}.leaf{padding-right:12px;padding-left:22px}}
+@media(max-width:560px){nav{padding-inline:4px}nav button{padding-inline:11px;font-size:calc(17px*var(--ui,1))}.book{padding:8px 6px 8px 12px}.leaf{padding-right:12px;padding-left:22px}}
 
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:calc(2*var(--L))}
 .head h2{font-size:clamp(25px,3.4vw,33px);line-height:var(--L);color:var(--pen)}
 .moods{display:flex}.moods button{min-width:36px;padding:0 3px;display:grid;place-items:center;opacity:.5}.moods svg{width:27px;height:27px}
 .moods button:hover{opacity:1}.moods [aria-pressed=true]{opacity:1;background:var(--hi);border-radius:48% 52% 46% 54%}
-#lines{flex:1;display:flex;flex-direction:column;position:relative;cursor:text;padding-left:var(--m);background:linear-gradient(transparent calc(var(--L) - 1px),var(--rule) 0) 0 -5px/100% var(--L);font-size:21px;color:var(--pen)}
-#lines::before{content:"";position:absolute;left:4px;top:-68px;bottom:-60px;width:1.5px;background:var(--edge)}
-#page{--m:14px}[data-seg=win] #page{--m:42px}.head,.foot,.turn{padding-left:var(--m)}[data-seg=win] #lines::before{left:32px}
+#lines{flex:1;display:flex;flex-direction:column;position:relative;cursor:text;padding-left:var(--m);font-size:var(--write,21px);line-height:var(--L);color:var(--pen)}
+#lines::before{content:"";position:absolute;left:4px;top:calc(-2*var(--L));bottom:-60px;width:1.5px;background:var(--edge)}
+#page{--m:14px;--L:var(--line,34px)}.leaf .head,.leaf .turn{line-height:34px}[data-seg=win] #page{--m:42px}.head,.foot,.turn{padding-left:var(--m)}[data-seg=win] #lines::before{left:32px}
 #lines textarea{display:block;width:100%;flex:0 0 auto;min-height:var(--L);height:var(--L);line-height:var(--L);resize:none;overflow:hidden;outline:0;field-sizing:content;caret-color:var(--acc)}
 @supports(field-sizing:content){#lines textarea{height:auto}}
 #lines>textarea:last-child{flex-grow:1}
 #lines ::placeholder{color:var(--soft);opacity:.75}
-.win{position:relative;flex:0 0 auto}.win svg{position:absolute;left:-40px;top:5px;width:24px;height:24px;fill:#ffc21a;stroke:#b57900;stroke-width:1.4;stroke-linejoin:round}.win.blank svg{fill:none;stroke:var(--rule);stroke-width:1.8}
+.win{position:relative;flex:0 0 auto}.win svg{position:absolute;left:-40px;top:calc((var(--L) - 24px)/2);width:24px;height:24px;fill:#ffc21a;stroke:#b57900;stroke-width:1.4;stroke-linejoin:round}.win.blank svg{fill:none;stroke:var(--rule);stroke-width:1.8}
 .stuck{flex:none;overflow:visible}.stuck>div{display:flex;flex-wrap:wrap;gap:26px 24px;padding:20px 6px 14px;align-items:flex-start}
 figure{margin:0;position:relative;background:light-dark(#fff,#35313e);padding:8px;box-shadow:0 3px 9px #0003;max-width:min(100%,320px);rotate:-1.2deg;font-size:16px;line-height:24px;color:var(--ink);cursor:default}
 figure:nth-child(even){rotate:1.4deg}
@@ -97,11 +109,35 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 code{font:15px/22px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 #idform{display:flex;gap:10px;margin-top:8px}#cid{flex:1;border-bottom:2px solid var(--acc);min-height:44px;font:15px ui-monospace,Consolas,monospace}
 @media(max-width:560px){#idform{flex-wrap:wrap}#cid{flex-basis:100%}#drive{font-size:15px;padding-inline:10px}}
+
+#lines,.sample{background-position:0 var(--drop,-5px)}
+[data-page=ruled] :is(#lines,.sample){background-image:linear-gradient(transparent calc(var(--L) - 1px),var(--rule) 0);background-size:100% var(--L)}
+[data-page=squared] :is(#lines,.sample){background-image:linear-gradient(transparent calc(var(--L)/2 - 1px),var(--rule) 0),linear-gradient(90deg,transparent calc(var(--L)/2 - 1px),var(--rule) 0);background-size:calc(var(--L)/2) calc(var(--L)/2);background-position:0 var(--drop,-5px),0 0}
+[data-page=dotted] :is(#lines,.sample){background-image:radial-gradient(circle at 50% calc(100% - 1.5px),color-mix(in srgb,var(--rule) 70%,var(--soft)) 1.2px,transparent 1.6px);background-size:calc(var(--L)/2) calc(var(--L)/2)}
+.nomargin #lines::before,.nomargin .sample::before{display:none}.norings .leaf::before{display:none}
+
+body.wait>*{display:none}body.locked .desk,body.locked #toast,body.locked dialog:not(#lock):not(#wipe){visibility:hidden}
+#gear{color:var(--on);display:grid;place-items:center;width:44px;padding:0}#gear svg{width:25px;height:25px}.barend{display:flex;align-items:center;gap:2px}
+#settings{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 20px);padding:0 clamp(16px,4vw,28px) 20px;font-size:18px;line-height:27px}#settings::backdrop,#wipe::backdrop{background:#0008}
+.shead{position:sticky;top:0;background:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px;z-index:2}.shead h2{font-size:27px;color:var(--pen)}
+#settings h3{font-size:22px;color:var(--pen);border-top:1.5px solid var(--rule);margin:20px 0 6px;padding-top:14px}#settings h4{margin:12px 0 4px;font-size:16px;font-weight:400;color:var(--soft)}#settings p{margin:6px 0}
+.sample{position:sticky;top:60px;z-index:1;--L:var(--line,34px);background-color:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:0 0 0 34px;overflow:hidden}.sample::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:1.5px;background:var(--edge)}.sample p{margin:0!important;padding:var(--L) 0 8px;font-size:var(--write);line-height:var(--L);color:var(--pen)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{border:1.5px solid var(--rule);padding:2px 14px 0;line-height:1.25}.opts [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc);font-weight:700}
+.fonts button{flex:1 1 130px;font-size:20px;min-height:50px}.dot{width:24px;height:24px;border-radius:50%;display:inline-block;vertical-align:-6px;margin-right:8px;border:1px solid #0003}
+.inks label{border:1.5px solid var(--rule);border-radius:10px;min-height:44px;display:flex;align-items:center;padding:0 14px 0 10px;gap:8px;cursor:pointer}.inks label.on{border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc);font-weight:700}.inks input{width:26px;height:26px;cursor:pointer}
+.tick{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}.tick input{width:22px;height:22px;accent-color:var(--acc);flex:none}.small{font-size:16px;line-height:23px;color:var(--soft)}
+#pinform input{display:block;border-bottom:2px solid var(--acc);width:200px;min-height:46px;font:24px ui-monospace,Consolas,monospace;letter-spacing:.3em;margin-bottom:12px}.code{font:700 23px/34px ui-monospace,Consolas,monospace;color:var(--pen);letter-spacing:.04em}
+#lock{border:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--desk);color:var(--on);text-align:center;padding:max(24px,8dvh) 20px 24px;line-height:26px;font-size:18px;overflow:auto}#lock::backdrop{background:var(--desk)}#lock :focus-visible{outline-color:var(--on)}
+#lock h2{font-size:32px;line-height:40px}#dots{display:flex;gap:16px;justify-content:center;margin:26px 0 12px;outline:0}#dots i{width:17px;height:17px;border-radius:50%;border:2.5px solid var(--on)}#dots i.on{background:var(--on)}#locksay{min-height:28px}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px 22px;justify-content:center;margin:14px 0 18px}#pad button{height:64px;border-radius:50%;font-size:30px;background:color-mix(in srgb,var(--on) 13%,transparent);padding-top:6px;touch-action:manipulation;user-select:none}#pad button:active{background:color-mix(in srgb,var(--on) 32%,transparent)}
+.under button,#lockwipe{text-decoration:underline;padding:0 12px}#codeform{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0}#codeform label{flex-basis:100%}#codebox{border-bottom:2px solid var(--on);width:210px;min-height:44px;text-align:center;font:19px ui-monospace,Consolas,monospace}#codeform button{border:2px solid var(--on);font-weight:700;padding:2px 16px 0}
+#wipe{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(460px,calc(100vw - 24px));padding:22px;line-height:27px}#wipe h2{font-size:24px;margin-bottom:8px}#wipe p{margin:8px 0}
+@media(max-width:560px){.bar{padding-right:2px}h1{padding-left:12px!important;font-size:calc(22px*var(--ui,1))!important;white-space:nowrap}#drive{font-size:calc(14px*var(--ui,1))!important;padding-inline:9px!important}.text{font-size:calc(17px*var(--ui,1))}}
 </style>
 </head>
-<body data-seg="daily">
+<body data-seg="daily" class="wait">
 <div class="desk">
-  <div class="bar"><h1>My journal</h1><button id="drive" type="button">Google Drive</button></div>
+  <div class="bar"><h1>My journal</h1><span class="barend"><button id="drive" type="button">Google Drive</button><button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></svg></button></span></div>
   <nav role="tablist" aria-label="Sections">
     <button role="tab" id="tab-daily" data-to="daily">Daily update</button>
     <button role="tab" id="tab-win" data-to="win">Little wins</button>
@@ -170,6 +206,57 @@ code{font:15px/22px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
   </div>
   <p class="row"><button type="button" class="text" id="panelshut">Close</button></p>
 </dialog>
+<dialog id="settings" aria-labelledby="sh">
+  <div class="shead"><h2 id="sh">Settings</h2><button type="button" class="text" id="setshut">Done</button></div>
+  <div class="sample" aria-hidden="true"><p>Today was a good day.<br>இன்று நல்ல நாள்.</p></div>
+  <h3>Writing</h3>
+  <div class="opts fonts" id="o-font" role="group" aria-label="Font"></div>
+  <h4>Text size</h4><div class="opts" id="o-size" role="group" aria-label="Text size"></div>
+  <h4>Ink</h4><div class="opts inks" id="o-ink" role="group" aria-label="Ink colour"></div>
+  <h3>Page</h3>
+  <h4>Style</h4><div class="opts" id="o-page" role="group" aria-label="Page style"></div>
+  <h4>Paper</h4><div class="opts papers" id="o-paper" role="group" aria-label="Paper colour"></div>
+  <label class="tick"><input type="checkbox" id="o-margin"> Red margin line</label>
+  <label class="tick"><input type="checkbox" id="o-rings"> Ring binding</label>
+  <h3>Cover</h3>
+  <div class="opts" id="o-cover" role="group" aria-label="Cover colour"></div>
+  <h4>Light or dark</h4><div class="opts" id="o-mode" role="group" aria-label="Light or dark"></div>
+  <p class="small">These choices are for this device. <button type="button" class="text" id="lookreset">Go back to the original look</button></p>
+  <h3>App lock</h3>
+  <div id="lockoff">
+    <p>Ask for a PIN before the journal opens on this device.</p>
+    <button type="button" class="solid" id="lockon">Turn on app lock</button>
+  </div>
+  <form id="pinform" hidden autocomplete="off">
+    <label for="pin1">New PIN, 4 to 8 digits</label><input id="pin1" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <label for="pin2">The same PIN again</label><input id="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <p class="bad" id="pinbad" role="status"></p>
+    <p class="row"><button class="solid">Save PIN</button><button type="button" class="text" id="pincancel">Cancel</button></p>
+  </form>
+  <div id="codeshow" hidden>
+    <p><b>Your recovery code</b></p><p class="code" id="code"></p>
+    <p>If you forget your PIN, this code opens the journal. It won’t be shown again, so keep it somewhere outside this phone.</p>
+    <p class="row"><button type="button" class="solid" id="codedone">I’ve saved it</button><button type="button" class="text" id="codecopy">Copy</button></p>
+  </div>
+  <div id="lockset" hidden>
+    <label class="tick" id="touchrow" hidden><input type="checkbox" id="touch"> Unlock with fingerprint or face</label>
+    <p class="bad" id="touchbad" role="status"></p>
+    <h4>Lock after leaving the app</h4><div class="opts" id="o-wait" role="group" aria-label="Lock after leaving"></div>
+    <p class="row"><button type="button" class="text" id="locknow">Lock now</button><button type="button" class="text" id="pinchange">Change PIN</button><button type="button" class="text" id="lockstop">Turn off app lock</button></p>
+  </div>
+  <p class="small">The lock keeps out someone who picks up this device. Your pages in Google Drive aren’t behind it, so keep a screen lock on your phone too.</p>
+</dialog>
+<dialog id="lock" aria-labelledby="locktitle">
+  <h2 id="locktitle">My journal</h2>
+  <div id="dots" role="img" tabindex="-1"></div><p id="locksay" role="status"></p>
+  <div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="back" aria-label="Delete last digit">⌫</button></div>
+  <p class="under"><button type="button" id="locktouch">Use fingerprint or face</button><button type="button" id="lockforgot">Forgot PIN?</button><button type="button" id="lockback">Cancel</button></p>
+  <div id="lockcode" hidden>
+    <form id="codeform"><label for="codebox">Recovery code</label><input id="codebox" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Open</button></form>
+    <button type="button" id="lockwipe">No code? Start again on this device</button>
+  </div>
+</dialog>
+<dialog id="wipe" aria-labelledby="wh"><h2 id="wh">Start again on this device?</h2><p id="wipesay"></p><p class="row"><button type="button" class="solid" id="wipeyes">Erase from this device</button><button type="button" class="text" id="wipeno">Cancel</button></p></dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,4 +1,6 @@
-import { pages, media, drive, merge, arrive, appUrl, clientId, setClientId, validId } from './sync.js';
+import { pages, media, drive, merge, arrive, appUrl, unsent, wipe, clientId, setClientId, validId } from './sync.js';
+import { FONTS, SIZES, PAGES, MODES, INKS, PAPERS, COVERS, look as looks, line as LH, apply, change, reset, onLook, tint } from './look.js';
+import * as lock from './lock.js';
 const $ = id => document.getElementById(id);
 const h = (tag, p = {}, ...kids) => { const e = document.createElement(tag); for (const k in p) k.startsWith('on') ? e[k] = p[k] : p[k] === false || p[k] == null ? 0 : e.setAttribute(k, p[k]); e.append(...kids.filter(k => k != null && k !== false)); return e; };
 const svg = s => { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild; };
@@ -56,8 +58,8 @@ addEventListener('pagehide', () => work.forEach(flush)); addEventListener('visib
 
 /* ---------- writing on the page ---------- */
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 6.2 6.6.6-5 4.5 1.5 6.6-5.8-3.4-5.7 3.5 1.4-6.7-5-4.4 6.7-.7z"/></svg>';
-const grows = CSS.supports('field-sizing', 'content'), fit = t => { if (!grows) { t.style.height = '0'; t.style.height = Math.max(34, t.scrollHeight) + 'px'; } };
-const snap = new ResizeObserver(l => { for (const e of l) e.target.parentNode && (e.target.parentNode.style.height = Math.ceil(e.target.offsetHeight / 34) * 34 + 'px'); });
+const grows = CSS.supports('field-sizing', 'content'), fit = t => { if (!grows) { t.style.height = '0'; t.style.height = Math.max(LH, t.scrollHeight) + 'px'; } };
+const snap = new ResizeObserver(l => { for (const e of l) e.target.parentNode && (e.target.parentNode.style.height = Math.ceil(e.target.offsetHeight / LH) * LH + 'px'); });
 let spot = null;
 const caret = (b, n) => { const t = b?.el; if (t) { t.focus({ preventScroll: false }); t.setSelectionRange(n ?? t.value.length, n ?? t.value.length); } };
 function area(b, first) {
@@ -142,7 +144,7 @@ let toastT;
 function toast(msg, act, fn, ms = 7000) { const t = $('toast'), b = t.lastElementChild; t.firstElementChild.textContent = msg; b.hidden = !act; b.textContent = act || ''; b.onclick = () => { t.hidden = true; fn(); }; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
 
 /* ---------- taping things in ---------- */
-let line = Promise.resolve();
+let queue = Promise.resolve();
 const EXT = { heic: 'image', heif: 'image', mov: 'video', mkv: 'video', '3gp': 'video', m4a: 'audio', opus: 'audio', amr: 'audio', aac: 'audio', flac: 'audio' };
 const kindOf = f => /^(image|video|audio)\//.exec(f.type)?.[1] || EXT[f.name?.split('.').pop().toLowerCase()] || 'file';
 /** Photos over 4 MB, or in a format browsers can't show, become a JPEG of up to 2560 px. Everything else is kept exactly as it is. */
@@ -168,7 +170,7 @@ function tape(files) {
   if (i < 0) p.blocks.splice(p.blocks.at(-1).t ? p.blocks.length : p.blocks.length - 1, 0, ...add);
   else { const b = spot.b, n = p.kind === 'win' ? b.t.length : spot.n, a = b.t.slice(0, n).replace(/\n$/, ''), z = b.t.slice(n).replace(/^\n/, ''); p.blocks.splice(i, 1, ...(a ? [{ t: a }] : []), ...add, ...(z || p.kind !== 'win' ? [{ t: z }] : [])); }
   tidy(p); const after = p.blocks[p.blocks.indexOf(add.at(-1)) + 1]; paint(); if (matchMedia('(hover:hover)').matches) caret(after, 0); if (i >= 0) changed(p);
-  for (const b of add) line = line.then(async () => {
+  for (const b of add) queue = queue.then(async () => {
     const f = b.up; if (!p.blocks.includes(b)) return;
     try {
       const r = await prepare(b.file, f.kind), id = newId() + newId(), m = await media.add(id, r.blob, f.name);
@@ -177,7 +179,7 @@ function tape(files) {
     if (p === cur) { const a = document.activeElement, k = p.blocks.find(x => x.el && x.el === a), n = a?.selectionStart; paint(); if (k) caret(k, n); }
   });
 }
-$('clip').onclick = () => ready && $('file').click(); $('file').onchange = e => { tape([...e.target.files]); e.target.value = ''; };
+$('clip').onclick = () => { if (!ready) return; lock.passing(); $('file').click(); }; $('file').onchange = e => { tape([...e.target.files]); e.target.value = ''; };
 addEventListener('paste', e => { if (e.defaultPrevented || $('view').open) return; const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); tape(f); } });
 addEventListener('dragover', e => { e.preventDefault(); if ([...e.dataTransfer.types].includes('Files')) $('page').classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) $('page').classList.remove('over'); });
@@ -242,7 +244,7 @@ $('view').onkeydown = e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 
 /* ---------- divider tabs ---------- */
 const HASH = { daily: 'daily', win: 'wins', wish: 'manifestation' }, SEGS = Object.keys(HASH);
 function show(s, focusTab, write) {
-  if (cur) flush(cur); seg = s; document.body.dataset.seg = s; $('find').value = '';
+  if (cur) flush(cur); seg = s; document.body.dataset.seg = s; tint(); $('find').value = '';
   for (const b of document.querySelectorAll('nav button')) { const on = b.dataset.to === s; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focusTab) b.focus(); }
   open(write, 1);
 }
@@ -276,11 +278,11 @@ function panel(at = drive.state.at) {
   for (const e of box.querySelectorAll('[data-for]')) e.hidden = !e.dataset.for.split(' ').includes(at);
   if (!box.open) box.showModal();
 }
-$('drive').onclick = () => { const s = drive.state; if (s.at === 'need' && s.email && !s.why) drive.connect(); else panel(); };
+$('drive').onclick = () => { const s = drive.state; lock.passing(); if (s.at === 'need' && s.email && !s.why) drive.connect(); else panel(); };
 $('origin').textContent = location.origin; $('address').textContent = appUrl;
 for (const b of box.querySelectorAll('[data-copy]')) b.onclick = async () => { try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren($(b.dataset.copy)); b.textContent = 'Press copy'; } setTimeout(() => b.textContent = 'Copy', 2000); };
 $('idform').onsubmit = e => { e.preventDefault(); const v = $('cid').value.trim(); if (!validId(v)) { $('idbad').hidden = false; return; } $('idbad').hidden = true; setClientId(v); arrive(); panel('need'); };
-$('go').onclick = () => drive.connect(); $('gohere').onclick = () => drive.connectHere(); $('syncnow').onclick = () => { drive.sync(); box.close(); };
+$('go').onclick = () => { lock.passing(); drive.connect(); }; $('gohere').onclick = () => drive.connectHere(); $('syncnow').onclick = () => { drive.sync(); box.close(); };
 $('useold').onclick = () => drive.useAccount(false); $('usenew').onclick = () => { box.close(); drive.useAccount(true); };
 $('unlink').onclick = () => { drive.forget(); box.close(); }; $('redo').onclick = () => { $('cid').value = clientId(); panel('setup'); }; $('panelshut').onclick = () => box.close();
 $('phone').onclick = async () => { const url = appUrl + '#setup=' + clientId(); try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'My journal', url }); else { await navigator.clipboard.writeText(url); $('phone').textContent = 'Link copied. Send it to your other device'; } } catch (e) { if (e.name !== 'AbortError') { $('phonelink').textContent = url; $('phonelink').hidden = false; } } };
@@ -290,9 +292,40 @@ let offer = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; $('app').hidden = false; });
 addEventListener('appinstalled', () => { $('app').hidden = true; });
 $('app').onclick = async () => { offer?.prompt(); await offer?.userChoice; offer = null; $('app').hidden = true; };
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('controllerchange', () => had && toast('The journal has been updated.', 'Reload', async () => { work.forEach(flush); await Promise.all([...work.values()].map(p => p.saving)); location.reload(); }, 60000)); }
+
+/* ---------- settings ---------- */
+const dot = c => { const e = h('span', { class: 'dot' }); e.style.background = c; return e; };
+function choices() {
+  const group = (id, key, all, make) => $('o-' + id).replaceChildren(...Object.entries(all).map(([k, v]) => { const b = h('button', { type: 'button', 'aria-pressed': String(looks[key] === k), onclick: async () => { await change({ [key]: k }); choices(); $('o-' + id).querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); } }, ...[make(v, k)].flat()); if (key === 'font') b.style.fontFamily = v[1]; return b; }));
+  group('font', 'font', FONTS, v => v[0]); group('size', 'size', SIZES, v => v[0]); group('page', 'page', PAGES, v => v); group('mode', 'mode', MODES, (v, k) => k === 'auto' && !matchMedia('(pointer:coarse)').matches ? 'Same as computer' : v);
+  const dark = getComputedStyle(document.documentElement).colorScheme === 'dark' || (looks.mode === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches);
+  group('ink', 'ink', INKS, v => [dot(v[dark ? 2 : 1]), v[0]]); group('paper', 'paper', PAPERS, v => [dot(v[dark ? 3 : 1]), v[0]]); group('cover', 'cover', COVERS, v => v[1] ? [dot(v[1].split('|')[dark ? 1 : 0]), v[0]] : v[0]);
+  const own = looks.ink?.[0] === '#', pick = h('input', { type: 'color', 'aria-label': 'Your own ink colour', onchange: async e => { await change({ ink: e.target.value }); choices(); } }); pick.value = own ? looks.ink : '#1b3272'; $('o-ink').append(h('label', { class: own ? 'on' : '' }, pick, 'My own'));
+  for (const k of ['margin', 'rings']) { $('o-' + k).checked = looks[k]; $('o-' + k).onchange = e => change({ [k]: e.target.checked }); }
+}
+async function lockView(show = '') {
+  const on = lock.isOn(), s = lock.settings(); $('lockoff').hidden = on || !!show; $('pinform').hidden = show !== 'pin'; $('codeshow').hidden = show !== 'code'; $('lockset').hidden = !on || !!show; $('pinbad').textContent = $('touchbad').textContent = ''; $('pin1').value = $('pin2').value = '';
+  if (!on || show) return; $('touch').checked = s.touch; $('touchrow').hidden = !(s.touch || await lock.canTouch());
+  $('o-wait').replaceChildren(...Object.entries(lock.WAITS).map(([k, v]) => h('button', { type: 'button', 'aria-pressed': String(s.wait === +k), onclick() { lock.setWait(k); lockView(); } }, v)));
+}
+$('gear').onclick = () => { choices(); lockView(); $('settings').showModal(); $('settings').scrollTop = 0; }; $('setshut').onclick = () => $('settings').close(); $('lookreset').onclick = async () => { await reset(); choices(); };
+$('lockon').onclick = () => { lockView('pin'); $('pin1').focus(); }; $('pincancel').onclick = () => lockView();
+$('pinform').onsubmit = async e => { e.preventDefault(); const a = $('pin1').value, b = $('pin2').value; if (!/^\d{4,8}$/.test(a)) return $('pinbad').textContent = 'Use 4 to 8 digits.'; if (a !== b) return $('pinbad').textContent = 'The two PINs don’t match.'; if (/^(\d)\1+$|^(0123|1234|2345|3456|4567|5678|6789)\d*$/.test(a)) return $('pinbad').textContent = 'That one is easy to guess. Pick another.'; $('code').textContent = await lock.setPin(a); lockView('code'); $('codeshow').scrollIntoView({ block: 'center' }); };
+$('codecopy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('codecopy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('code')); } }; $('codedone').onclick = () => { $('code').textContent = ''; $('codecopy').textContent = 'Copy'; lockView(); };
+$('touch').onchange = async e => { try { await lock.setTouch(e.target.checked); $('touchbad').textContent = ''; } catch { e.target.checked = false; $('touchbad').textContent = 'That didn’t work on this device. Your PIN still works.'; } };
+$('locknow').onclick = () => { $('settings').close(); lock.shut(); };
+$('pinchange').onclick = async () => { if (await lock.confirm('Enter your PIN now')) { lockView('pin'); $('pin1').focus(); } };
+$('lockstop').onclick = async () => { if (await lock.confirm('Enter your PIN to turn off the lock')) { lock.turnOff(); lockView(); } };
+lock.onForgot(async how => {
+  if (how === 'code') { choices(); lockView('pin'); $('settings').showModal(); $('pinform').scrollIntoView({ block: 'center' }); $('pinbad').textContent = 'Choose a new PIN. Your old one stops working when you save.'; return; }
+  const n = await unsent(); $('wipesay').textContent = (n ? `Careful: ${count(n, 'page or file has', 'pages or files have')} not been saved to Google Drive yet and will be lost for good. ` : 'Everything on this device is also in your Google Drive. ') + 'This removes the journal, its PIN and its Drive connection from this device. To bring your pages back, open your set-up link again and connect to Drive.'; $('wipe').showModal();
+});
+$('wipeno').onclick = () => $('wipe').close(); $('wipeyes').onclick = async () => { $('wipeyes').disabled = true; for (const p of work.values()) { clearTimeout(p.timer); p.torn = true; } await wipe(); location.replace(appUrl); };
+onLook(() => { if (cur) document.querySelectorAll('#lines textarea').forEach(fit); snap.disconnect(); document.querySelectorAll('.stuck>div').forEach(e => snap.observe(e)); });
 
 /* ---------- opening the journal ---------- */
+await apply(); if (lock.isOn()) { const opened = lock.shut(); document.body.classList.remove('wait'); await opened; } else document.body.classList.remove('wait');
 arrive();
 docs = await pages.all().catch(() => null);
 if (!docs) status('This browser is blocking storage, perhaps in a private window. Open the journal in a normal one.');

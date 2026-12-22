@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My journal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://www.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#83cdef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512-full.png">
+<style>
+@font-face{font-family:Kalam;font-weight:400;font-display:swap;src:url(kalam-400.woff2) format("woff2")}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(kalam-700.woff2) format("woff2")}
+@font-face{font-family:Kavivanar;font-display:swap;src:url(kavivanar-tamil.woff2) format("woff2")}
+:root{color-scheme:light dark;--paper:light-dark(#fffefa,#26232d);--rule:light-dark(#c9dcec,#3c3b4d);--edge:light-dark(#f2a3a3,#7d4550);--pen:light-dark(#1b3272,#dbe4ff);--ink:light-dark(#2a2433,#efeaf4);--soft:light-dark(#665e70,#b2aabd);--L:34px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-seg=daily]{--desk:light-dark(#83cdef,#17455a);--on:light-dark(#0b2a39,#f2fbff);--cover:light-dark(#0b5a78,#0b2c3b);--acc:light-dark(#0b5a78,#8fd3f2);--hi:light-dark(#ffe980,#6a5c14)}
+body[data-seg=win]{--desk:light-dark(#ff9d7d,#70301e);--on:light-dark(#3b0e04,#fff3ee);--cover:light-dark(#a83216,#3d150a);--acc:light-dark(#a83216,#ffab8f);--hi:light-dark(#ffd3c2,#6b3325)}
+body[data-seg=wish]{--desk:#3a2256;--on:#fbf2ff;--cover:light-dark(#7a2a6b,#1c0f2c);--acc:light-dark(#7a2a6b,#eeb0e0);--hi:light-dark(#f3d9f0,#5b3458)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:18px/var(--L) Kalam,Kavivanar,"Segoe Print","Bradley Hand",cursive;overflow-x:clip}
+h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-weight:700}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;border-radius:0}button{cursor:pointer;min-height:44px;border-radius:10px;padding:0 8px}
+.text{color:var(--acc);font-weight:700;font-size:17px}.text:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.desk{max-width:1240px;margin:auto;padding:14px clamp(8px,2.4vw,32px) 20px}
+h1{color:var(--on);font-size:24px;line-height:30px;padding-left:18px}
+nav{display:flex;gap:4px;padding:8px 14px 0;position:relative;z-index:1}
+nav button{border-radius:12px 12px 0 0;padding:2px 16px 0;font-weight:700;font-size:18px;white-space:nowrap;line-height:1.2;color:#2a1d2e;box-shadow:inset 0 -8px 8px -8px #0004}
+#tab-daily{background:#ffd84d}#tab-win{background:#ff8763}#tab-wish{background:#dca5dd}
+nav button[aria-selected=true]{background:var(--paper)!important;color:var(--ink);box-shadow:none;min-height:50px;margin-top:-6px}
+.book{background:var(--cover);border-radius:14px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr);box-shadow:0 18px 40px #0003;margin-top:-1px}
+.leaf{background:var(--paper);min-height:max(600px,calc(100dvh - 150px));position:relative;border-radius:4px 10px 10px 4px;padding:var(--L) clamp(16px,3vw,36px) 12px 30px;display:flex;flex-direction:column}
+#index{display:none}body.idx #index{display:flex}body.idx #page{display:none}
+.leaf::before{content:"";position:absolute;left:-20px;top:24px;bottom:24px;width:36px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Ccircle cx='30' cy='17' r='4.5' fill='%2300000055'/%3E%3Crect x='4' y='13' width='27' height='7' rx='3.5' fill='%23b9bcc4'/%3E%3Crect x='4' y='13' width='27' height='3' rx='1.5' fill='%23eef0f4'/%3E%3C/svg%3E") repeat-y;pointer-events:none}
+@media(min-width:940px){.book{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#index,body.idx #page{display:flex}#index{border-radius:10px 4px 4px 10px;padding:var(--L) 36px 12px 30px}#index::before{display:none}#page{box-shadow:inset 14px 0 16px -14px #0004;padding-left:38px}#toindex,#topage{display:none}}
+@media(max-width:560px){nav{padding-inline:4px}nav button{padding-inline:11px;font-size:17px}.book{padding:8px 6px 8px 12px}.leaf{padding-right:12px;padding-left:22px}}
+
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:calc(2*var(--L))}
+.head h2{font-size:clamp(25px,3.4vw,33px);line-height:var(--L);color:var(--pen)}
+.moods{display:flex}.moods button{min-width:36px;padding:0 3px;display:grid;place-items:center;opacity:.5}.moods svg{width:27px;height:27px}
+.moods button:hover{opacity:1}.moods [aria-pressed=true]{opacity:1;background:var(--hi);border-radius:48% 52% 46% 54%}
+#lines{flex:1;display:flex;flex-direction:column;position:relative;cursor:text;padding-left:var(--m);background:linear-gradient(transparent calc(var(--L) - 1px),var(--rule) 0) 0 -5px/100% var(--L);font-size:21px;color:var(--pen)}
+#lines::before{content:"";position:absolute;left:4px;top:-68px;bottom:-60px;width:1.5px;background:var(--edge)}
+#page{--m:14px}[data-seg=win] #page{--m:42px}.head,.foot,.turn{padding-left:var(--m)}[data-seg=win] #lines::before{left:32px}
+#lines textarea{display:block;width:100%;flex:0 0 auto;min-height:var(--L);height:var(--L);line-height:var(--L);resize:none;overflow:hidden;outline:0;field-sizing:content;caret-color:var(--acc)}
+@supports(field-sizing:content){#lines textarea{height:auto}}
+#lines>textarea:last-child{flex-grow:1}
+#lines ::placeholder{color:var(--soft);opacity:.75}
+.win{position:relative;flex:0 0 auto}.win svg{position:absolute;left:-40px;top:5px;width:24px;height:24px;fill:#ffc21a;stroke:#b57900;stroke-width:1.4;stroke-linejoin:round}.win.blank svg{fill:none;stroke:var(--rule);stroke-width:1.8}
+.stuck{flex:none;overflow:visible}.stuck>div{display:flex;flex-wrap:wrap;gap:26px 24px;padding:20px 6px 14px;align-items:flex-start}
+figure{margin:0;position:relative;background:light-dark(#fff,#35313e);padding:8px;box-shadow:0 3px 9px #0003;max-width:min(100%,320px);rotate:-1.2deg;font-size:16px;line-height:24px;color:var(--ink);cursor:default}
+figure:nth-child(even){rotate:1.4deg}
+figure::before{content:"";position:absolute;left:50%;top:-12px;width:84px;height:24px;margin-left:-42px;background:var(--hi);opacity:.88;rotate:-3deg;z-index:1}
+figure .open{padding:0;border-radius:0;display:block}figure img{display:block;max-width:100%;max-height:300px;min-width:60px;min-height:60px}
+figure video{display:block;width:304px;max-width:100%;max-height:300px;background:#000}figure audio{display:block;width:290px;max-width:100%}
+figure.wide{rotate:none}figcaption{overflow-wrap:anywhere;padding:4px 2px 0;max-width:290px}figure a{color:var(--acc);font-weight:700}
+figure .off{position:absolute;right:-14px;top:-16px;width:44px;height:44px;padding:0;z-index:2;display:grid;place-items:center}
+figure .off i{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 18px/27px system-ui,sans-serif;font-style:normal}
+@media(hover:hover){figure .off{opacity:0}figure:hover .off,.off:focus-visible{opacity:1}}
+progress{width:200px;max-width:100%;height:7px;accent-color:var(--acc);display:block}.bad{color:light-dark(#a11616,#ff9d93)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding-top:12px;position:relative;margin-left:-6px}.foot #saved{margin-left:auto;font-size:16px;color:var(--soft)}
+.turn{display:flex;justify-content:space-between;margin-left:-6px}
+.stamp{position:absolute;right:12px;bottom:14px;rotate:-9deg;border:3px solid #c98a00;color:light-dark(#8a5d00,#ffd66b);border-radius:12px;padding:6px 16px 4px;text-align:center;line-height:26px;font-weight:700;font-size:20px;pointer-events:none;outline:1.5px solid #c98a00;outline-offset:3px}.stamp small{display:block;font-size:16px;font-weight:400}
+#lines.go{animation:go .28s ease-out}@keyframes go{from{opacity:0;transform:translateX(var(--from,24px))}}
+.over #lines{background-color:var(--hi)}
+
+
+.pic{margin:0 0 6px;display:block;width:100%}.pic.jar{height:220px}.pic.sky{height:auto;border-radius:4px}
+.mon{display:flex;align-items:center;justify-content:space-between}.mon h2,#index h2{font-size:26px;color:var(--pen)}.mon button{font-size:28px;color:var(--acc);min-width:44px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.cal span{font-size:15px;color:var(--soft)}
+.cal button{padding:0;font-size:18px}.cal button:disabled{opacity:.4;cursor:default}
+.cal .has{background:radial-gradient(closest-side,var(--hi) 84%,transparent 88%);font-weight:700}.cal .now{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.cal [aria-current]{box-shadow:inset 0 0 0 2.5px var(--acc);border-radius:46% 54% 50% 50%}
+#say{color:var(--soft);font-size:17px}
+#find{width:100%;border-bottom:1.5px solid var(--rule);min-height:44px;margin-top:8px;font-size:18px;outline-offset:3px}#find::placeholder{color:var(--soft)}
+#toc{list-style:none;margin:0;padding:0}#toc button{display:grid;grid-template-columns:62px 1fr;gap:10px;width:100%;text-align:left;border-bottom:1px solid var(--rule);border-radius:0;padding:4px 2px;line-height:26px;align-items:baseline}
+#toc button:hover,#toc [aria-current]{background:var(--hi)}#toc b{font-size:16px;color:var(--acc)}#toc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#toc .st{color:#c98a00}
+.desk footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;color:var(--on);font-size:16px;padding:8px 14px}.desk footer button{color:inherit;text-decoration:underline;font-size:16px}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--paper);border-radius:14px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);z-index:5;min-height:50px;line-height:24px}#toast button{color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap}
+#view{border:0;background:#0d0b0f;color:#fff;width:calc(100vw - 16px);max-width:1200px;height:calc(100dvh - 16px);max-height:none;padding:10px;border-radius:14px}#view::backdrop{background:#000b}
+#view[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}#view img{width:100%;height:100%;object-fit:contain}#view div{display:flex;justify-content:center;gap:8px}#view :focus-visible{outline-color:#fff}
+
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:12px}
+#drive{color:var(--on);font-weight:700;font-size:16px;line-height:1.2;border:1.5px solid color-mix(in srgb,var(--on) 35%,transparent);padding:4px 14px 2px}
+#drive.fine,#drive.calm{border-color:transparent;font-weight:400}#drive.ask{background:var(--paper);color:var(--ink)}
+#panel{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:22px clamp(16px,4vw,30px);line-height:27px;font-size:18px}#panel::backdrop{background:#0009}
+#panel h2{font-size:26px;color:var(--pen);margin-bottom:10px}#panel p{margin-bottom:12px}#panel ol{padding-left:24px;margin:0 0 14px}#panel li{margin-bottom:12px}#panel a{color:var(--acc);font-weight:700}
+.solid{background:var(--acc);color:var(--paper);font-weight:700;padding:3px 18px 0}.row{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.row .text{text-align:left;line-height:22px}
+.copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;margin-top:8px;border-bottom:1.5px solid var(--rule)}.copy span{grid-column:1/-1;font-size:16px;color:var(--soft)}.copy button{color:var(--acc);font-weight:700}
+code{font:15px/22px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#idform{display:flex;gap:10px;margin-top:8px}#cid{flex:1;border-bottom:2px solid var(--acc);min-height:44px;font:15px ui-monospace,Consolas,monospace}
+@media(max-width:560px){#idform{flex-wrap:wrap}#cid{flex-basis:100%}#drive{font-size:15px;padding-inline:10px}}
+</style>
+</head>
+<body data-seg="daily">
+<div class="desk">
+  <div class="bar"><h1>My journal</h1><button id="drive" type="button">Google Drive</button></div>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-daily" data-to="daily">Daily update</button>
+    <button role="tab" id="tab-win" data-to="win">Little wins</button>
+    <button role="tab" id="tab-wish" data-to="wish">Manifestation</button>
+  </nav>
+  <div class="book">
+    <aside class="leaf" id="index" aria-label="Index">
+      <div id="top"></div>
+      <p id="say"></p>
+      <input type="search" id="find" aria-label="Search this section" placeholder="Look for a word…">
+      <ul id="toc"></ul>
+      <button class="text" id="topage" style="margin-top:auto;align-self:flex-start">Back to the page</button>
+    </aside>
+
+    <section class="leaf" id="page" aria-label="Page">
+      <div class="head"><h2 id="title"></h2><div class="moods" id="moods" role="group" aria-label="Mood"></div></div>
+      <div id="lines"></div>
+      <div class="foot">
+        <button class="text" id="clip">Tape something in</button>
+        <button class="text" id="true" hidden>It came true</button>
+        <button class="text" id="tear" hidden>Tear out page</button>
+        <span id="saved" role="status">Opening your journal…</span>
+        <input type="file" id="file" multiple hidden>
+      </div>
+      <div class="turn"><button class="text" id="prev"></button><button class="text" id="toindex">Index</button><button class="text" id="next"></button></div>
+    </section>
+  </div>
+  <footer><span id="room"></span><span><button id="app" hidden>Install as an app</button><button id="backup" hidden>Download a text copy</button></span></footer>
+</div>
+<dialog id="view" aria-label="Photo"><img id="viewimg" alt=""><div><button id="vprev">Previous</button><button id="vnext">Next</button><button id="shut">Close</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<dialog id="panel" aria-labelledby="ph">
+  <h2 id="ph">Keep it in your Google Drive</h2>
+  <div data-for="setup">
+    <p>You do this once, on a computer. It gives your journal its own key to a folder in your Drive. Google doesn’t charge for it. Use your personal Gmail in every step.</p>
+    <ol>
+      <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Make a new project</a>. Name it <b>My journal</b> and press Create.</li>
+      <li><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Open the Google Drive API page</a>, check that <b>My journal</b> is the project shown at the top, and press Enable.</li>
+      <li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Open Google Auth Platform</a> and press Get started. App name: <b>My journal</b>. Choose your email, then <b>External</b>, then your email again. Finish with Create.</li>
+      <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Open Audience</a> and press <b>Publish app</b>. This only stops Google asking you again every week. It doesn’t show your journal to anyone.</li>
+      <li><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Open Clients</a>, press Create client, and choose <b>Web application</b>. Then add these two addresses:
+        <div class="copy"><span>Authorised JavaScript origins</span><code id="origin"></code><button type="button" data-copy="origin">Copy</button></div>
+        <div class="copy"><span>Authorised redirect URIs</span><code id="address"></code><button type="button" data-copy="address">Copy</button></div></li>
+      <li>Press Create, copy the <b>Client ID</b> and paste it here. You don’t need the client secret, so don’t paste that anywhere.
+        <form id="idform"><input id="cid" aria-label="Client ID" placeholder="…apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="solid">Save</button></form>
+        <p class="bad" id="idbad" hidden>That isn’t a client ID. It ends in .apps.googleusercontent.com</p></li>
+    </ol>
+    <p>Already set up on another device? Open the journal there, tap “Saved to Drive” and send yourself the link.</p>
+  </div>
+  <div data-for="need stop"><p class="bad" id="why" role="status"></p></div>
+  <div data-for="need">
+    <p>Sign in with your personal Google account and allow access. The journal can open only the files it makes itself, not the rest of your Drive.</p>
+    <p class="row"><button type="button" class="solid" id="go">Connect to Google Drive</button></p>
+    <p class="row"><button type="button" class="text" id="gohere">The Google window didn’t open? Sign in on this page</button><button type="button" class="text" id="redo">Change the client ID</button></p>
+  </div>
+  <div data-for="ok stop">
+    <p>Connected as <b id="who"></b>. Your pages and files are in a folder called <b>My journal</b> in your Drive. <span id="lastsync"></span></p>
+    <p>Writing works offline too, and is copied to Drive when you’re back online. To delete a page, tear it out here; if you delete it in Drive, the journal puts it back.</p>
+    <p class="row"><button type="button" class="solid" id="phone">Set up my other device</button><button type="button" class="text" id="syncnow">Save to Drive now</button><button type="button" class="text" id="unlink">Disconnect this device</button></p>
+    <p><code id="phonelink" hidden></code></p>
+  </div>
+  <div data-for="other">
+    <p>This journal is kept in <b id="whoold"></b>, but you signed in as <b id="whonew"></b>. Nothing has been copied to the new account.</p>
+    <p class="row"><button type="button" class="solid" id="useold">Sign in with the first one</button><button type="button" class="text" id="usenew">Move my journal to the new account</button></p>
+  </div>
+  <p class="row"><button type="button" class="text" id="panelshut">Close</button></p>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

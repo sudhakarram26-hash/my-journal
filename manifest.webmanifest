@@ -1,0 +1,21 @@
+{
+  "name": "My journal",
+  "short_name": "My journal",
+  "description": "A notebook for daily updates, little wins and manifestations, kept in your own Google Drive.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#83cdef",
+  "theme_color": "#83cdef",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-full.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Write today", "url": "./#daily", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Add a little win", "url": "./#wins", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Manifestation", "url": "./#manifestation", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

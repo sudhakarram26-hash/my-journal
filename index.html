@@ -133,6 +133,13 @@ body.wait>*{display:none}body.locked .desk,body.locked #toast,body.locked dialog
 .under button,#lockwipe{text-decoration:underline;padding:0 12px}#codeform{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0}#codeform label{flex-basis:100%}#codebox{border-bottom:2px solid var(--on);width:210px;min-height:44px;text-align:center;font:19px ui-monospace,Consolas,monospace}#codeform button{border:2px solid var(--on);font-weight:700;padding:2px 16px 0}
 #wipe{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(460px,calc(100vw - 24px));padding:22px;line-height:27px}#wipe h2{font-size:24px;margin-bottom:8px}#wipe p{margin:8px 0}
 @media(max-width:560px){.bar{padding-right:2px}h1{padding-left:12px!important;font-size:calc(22px*var(--ui,1))!important;white-space:nowrap}#drive{font-size:calc(14px*var(--ui,1))!important;padding-inline:9px!important}.text{font-size:calc(17px*var(--ui,1))}}
+#wet{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4}.inkbox{line-height:0}.stuck>.inkbox{display:block;padding:0}svg.ink{display:block;max-width:100%;overflow:visible;user-select:none}.marks{opacity:.55}
+.win .stuck svg.ink{position:static;width:auto;height:auto;fill:initial;stroke:none}
+.penning #lines{user-select:none;-webkit-user-select:none;cursor:crosshair;min-height:calc(8*var(--L))}.penning #lines>textarea:last-child{min-height:calc(6*var(--L))}.penning .desk{padding-bottom:110px}.penning[data-seg=win] #lines::after{content:"";flex:0 0 calc(5*var(--L))}.penning #page{min-height:max(600px,calc(100dvh - 60px))}
+#tray{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));translate:-50% 0;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;background:var(--paper);color:var(--ink);border:1.5px solid var(--rule);border-radius:18px;box-shadow:0 6px 24px #0004;padding:5px 10px;width:max-content;max-width:calc(100vw - 12px);line-height:1.2;user-select:none}
+#tray div{display:flex;align-items:center}#tray button{min-width:44px;padding:0 6px;display:grid;place-items:center}#tray button svg{width:25px;height:25px}#tray button.text{padding:2px 10px 0;font-size:16px}#tray [aria-pressed=true]{background:var(--hi);color:var(--ink)}#tray button:disabled{opacity:.35;cursor:default}
+#tray .hue{min-width:38px}#tray .hue i{width:24px;height:24px;border-radius:50%;display:block}
+@media(max-width:560px){#tray{gap:0 4px}#tray button{min-width:40px}#tray .hue{min-width:33px}}
 </style>
 </head>
 <body data-seg="daily" class="wait">
@@ -156,6 +163,7 @@ body.wait>*{display:none}body.locked .desk,body.locked #toast,body.locked dialog
       <div class="head"><h2 id="title"></h2><div class="moods" id="moods" role="group" aria-label="Mood"></div></div>
       <div id="lines"></div>
       <div class="foot">
+        <button class="text" id="hand">Write by hand</button>
         <button class="text" id="clip">Tape something in</button>
         <button class="text" id="true" hidden>It came true</button>
         <button class="text" id="tear" hidden>Tear out page</button>
@@ -167,6 +175,8 @@ body.wait>*{display:none}body.locked .desk,body.locked #toast,body.locked dialog
   </div>
   <footer><span id="room"></span><span><button id="app" hidden>Install as an app</button><button id="backup" hidden>Download a text copy</button></span></footer>
 </div>
+<div id="tray" role="toolbar" aria-label="Pens" hidden></div>
+<canvas id="wet" aria-hidden="true"></canvas>
 <dialog id="view" aria-label="Photo"><img id="viewimg" alt=""><div><button id="vprev">Previous</button><button id="vnext">Next</button><button id="shut">Close</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 
@@ -213,6 +223,7 @@ body.wait>*{display:none}body.locked .desk,body.locked #toast,body.locked dialog
   <div class="opts fonts" id="o-font" role="group" aria-label="Font"></div>
   <h4>Text size</h4><div class="opts" id="o-size" role="group" aria-label="Text size"></div>
   <h4>Ink</h4><div class="opts inks" id="o-ink" role="group" aria-label="Ink colour"></div>
+  <h4>With a stylus</h4><div class="opts" id="o-stylus" role="group" aria-label="Stylus"></div>
   <h3>Page</h3>
   <h4>Style</h4><div class="opts" id="o-page" role="group" aria-label="Page style"></div>
   <h4>Paper</h4><div class="opts papers" id="o-paper" role="group" aria-label="Paper colour"></div>
@@ -257,6 +268,6 @@ body.wait>*{display:none}body.locked .desk,body.locked #toast,body.locked dialog
   </div>
 </dialog>
 <dialog id="wipe" aria-labelledby="wh"><h2 id="wh">Start again on this device?</h2><p id="wipesay"></p><p class="row"><button type="button" class="solid" id="wipeyes">Erase from this device</button><button type="button" class="text" id="wipeno">Cancel</button></p></dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

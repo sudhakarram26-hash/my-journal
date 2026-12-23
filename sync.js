@@ -4,18 +4,24 @@
 // reach the files it made, and nothing else in the Drive.
 
 /* ---------- joining two versions of a page ---------- */
-const itemKey = b => b.f ? 'f:' + b.f.id : 't:' + b.t;
-const split = d => (d?.blocks || []).flatMap(b => b.f ? [{ f: b.f }] : d.kind === 'win' ? [{ t: b.t }] : b.t.split('\n').map(t => ({ t })));
+const text = b => 't' in b, itemKey = b => b.f ? 'f:' + b.f.id : b.i ? 'i:' + b.i.id : text(b) ? 't:' + b.t : 'o:' + JSON.stringify(b);
+const split = d => (d?.blocks || []).flatMap(b => !text(b) ? [b.f ? { f: b.f } : b] : d.kind === 'win' ? [{ t: b.t }] : b.t.split('\n').map(t => ({ t })));
 function gather(items, kind) {
   const out = [];
-  for (const i of items) { const l = out.at(-1); if (!i.f && kind !== 'win' && l && !l.f) l.t += '\n' + i.t; else out.push(i.f ? { f: i.f } : { t: i.t }); }
-  return out.filter(b => b.f || b.t);
+  for (const i of items) { const l = out.at(-1); if (text(i) && kind !== 'win' && l && text(l)) l.t += '\n' + i.t; else out.push({ ...i }); }
+  return out.filter(b => !text(b) || b.t);
 }
 function pairs(a, b) { // longest common run of items, as index pairs
   const n = a.length, m = b.length, w = m + 1, L = new Uint32Array((n + 1) * w), A = a.map(itemKey), B = b.map(itemKey), out = [];
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * w + j] = A[i] === B[j] ? L[(i + 1) * w + j + 1] + 1 : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
   for (let i = 0, j = 0; i < n && j < m;) if (A[i] === B[j]) out.push([i++, j++]); else if (L[(i + 1) * w + j] >= L[i * w + j + 1]) i++; else j++;
   return out;
+}
+/** Handwriting is joined stroke by stroke: what either side wrote stays, and what either side rubbed out goes. */
+function joinInk(id, ...sides) {
+  const [b, m, t] = sides.map(d => d?.blocks.find(x => x.i?.id === id)?.i); if (!m || !t) return m || t;
+  const had = new Set(b?.s.map(s => s.n)), M = new Set(m.s.map(s => s.n)), T = new Set(t.s.map(s => s.n));
+  return { ...m, w: Math.max(m.w, t.w), h: Math.max(m.h, t.h), s: [...m.s.filter(s => T.has(s.n) || !had.has(s.n)), ...t.s.filter(s => !M.has(s.n) && !had.has(s.n))] };
 }
 const same = (a, b) => a.length === b.length && a.every((x, i) => itemKey(x) === itemKey(b[i]));
 /** Three-way join. `base` is the last version both sides had (or null). Nothing written on either side is dropped. */
@@ -25,15 +31,15 @@ export function merge(base, mine, theirs) {
   let i = 0, j = 0, k = 0;
   const join = (B, X, Y) => {
     if (same(X, B)) return out.push(...Y); if (same(Y, B) || same(X, Y)) return out.push(...X);
-    const holds = (l, x) => l.some(y => x.f ? y.f?.id === x.f.id : !y.f && (y.t === x.t || (x.t && y.t.startsWith(x.t))));
-    const left = X.filter(x => !Y.some(y => !x.f && !y.f && x.t && y.t !== x.t && y.t.startsWith(x.t)));
+    const holds = (l, x) => l.some(y => !text(x) ? itemKey(y) === itemKey(x) : text(y) && (y.t === x.t || (x.t && y.t.startsWith(x.t))));
+    const left = X.filter(x => !Y.some(y => text(x) && text(y) && x.t && y.t !== x.t && y.t.startsWith(x.t)));
     out.push(...left, ...Y.filter(y => !holds(left, y)));
   };
   for (let n = 0; n < b.length; n++) if (M.has(n) && T.has(n)) { join(b.slice(i, n), m.slice(j, M.get(n)), t.slice(k, T.get(n))); out.push(b[n]); i = n + 1; j = M.get(n) + 1; k = T.get(n) + 1; }
   join(b.slice(i), m.slice(j), t.slice(k));
   const pick = f => (mine[f] ?? null) !== (base?.[f] ?? null) ? mine[f] : theirs[f], seen = new Set();
   return { ...theirs, ...mine, mood: pick('mood') ?? null, doneOn: pick('doneOn') || '', createdAt: Math.min(mine.createdAt, theirs.createdAt), updatedAt: Math.max(mine.updatedAt, theirs.updatedAt) + 1,
-    blocks: gather(out, mine.kind).filter(x => !x.f || (!seen.has(x.f.id) && seen.add(x.f.id))) };
+    blocks: gather(out, mine.kind).filter(x => text(x) || (!seen.has(itemKey(x)) && seen.add(itemKey(x)))).map(x => x.i ? { i: joinInk(x.i.id, base, mine, theirs) } : x).filter(x => !x.i || x.i.s.length) };
 }
 const content = d => JSON.stringify([d.blocks, d.mood ?? null, d.doneOn || '']);
 
@@ -156,9 +162,9 @@ async function listing() {
   return out;
 }
 const NAMES = { daily: 'Daily update', win: 'Little wins', wish: 'Manifestation' };
-const plain = d => d.blocks.map(b => b.f ? `[${b.f.name}]` : (d.kind === 'win' ? '* ' : '') + b.t).join('\n');
+const plain = d => d.blocks.map(b => (d.kind === 'win' && !b.f ? '* ' : '') + (b.f ? `[${b.f.name}]` : b.i ? '[handwriting]' : b.t ?? '')).join('\n');
 function envelope(d) {
-  const first = (d.blocks.find(b => b.t)?.t || 'a wish').split('\n')[0].replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 50);
+  const first = (d.blocks.find(b => b.t)?.t || (d.blocks.some(b => b.i) ? 'handwritten' : 'a wish')).split('\n')[0].replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 50);
   return { name: `${NAMES[d.kind]} ${d.date || '- ' + first}.json`, text: JSON.stringify({ page: NAMES[d.kind], date: d.date || undefined, words: plain(d), data: d }, null, 1) };
 }
 async function sendPage(id, d, driveId) {

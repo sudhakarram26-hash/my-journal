@@ -1,6 +1,7 @@
-import { pages, media, drive, merge, arrive, appUrl, unsent, wipe, clientId, setClientId, validId } from './sync.js';
-import { FONTS, SIZES, PAGES, MODES, INKS, PAPERS, COVERS, look as looks, line as LH, apply, change, reset, onLook, tint } from './look.js';
-import * as lock from './lock.js';
+import { pages, media, drive, merge, arrive, appUrl, unsent, wipe, clientId, setClientId, validId } from './sync.js?v=3';
+import { FONTS, SIZES, PAGES, MODES, INKS, STYLUS, PAPERS, COVERS, look as looks, line as LH, apply, change, reset, onLook, tint } from './look.js?v=3';
+import * as lock from './lock.js?v=3';
+import * as ink from './ink.js?v=3';
 const $ = id => document.getElementById(id);
 const h = (tag, p = {}, ...kids) => { const e = document.createElement(tag); for (const k in p) k.startsWith('on') ? e[k] = p[k] : p[k] === false || p[k] == null ? 0 : e.setAttribute(k, p[k]); e.append(...kids.filter(k => k != null && k !== false)); return e; };
 const svg = s => { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild; };
@@ -19,7 +20,7 @@ let seg = 'daily', cur, ready = false, month = today().slice(0, 7);
 let docs = new Map();
 const at = { daily: today(), win: today(), wish: '' }, work = new Map();
 const fresh = (kind, id, date = '') => ({ id, kind, date, blocks: [], mood: null, doneOn: '', seen: null, createdAt: Date.now(), updatedAt: 0 });
-const words = p => p.blocks.map(b => b.t || '').filter(x => x.trim()), full = p => words(p).length || p.blocks.some(b => b.f) || p.mood != null;
+const words = p => p.blocks.map(b => b.t || '').filter(x => x.trim()), full = p => words(p).length || p.blocks.some(b => b.f || b.i) || p.mood != null, tally = p => words(p).length + p.blocks.filter(b => b.i).length, solid = b => !('t' in b);
 function build(s) {
   const m = new Map();
   for (const [id, d] of docs) if (d.kind === s) m.set(id, work.get(id) || { ...fresh(s, id), ...structuredClone(d), seen: d });
@@ -27,11 +28,11 @@ function build(s) {
   return m;
 }
 const listOf = s => [...build(s).values()].filter(full).sort((a, b) => s === 'wish' ? a.createdAt - b.createdAt : b.date.localeCompare(a.date));
-const tidy = p => { const o = []; for (const b of p.blocks) { const l = o.at(-1); if (!b.f && !b.up && l && !l.f && !l.up && p.kind !== 'win') l.t = l.t && b.t ? l.t + '\n' + b.t : l.t || b.t; else o.push(b); } if (!o.length || o.at(-1).f || o.at(-1).up) o.push({ t: '' }); p.blocks = o; };
+const tidy = p => { const o = []; for (const b of p.blocks) { const l = o.at(-1); if (b.i && !b.i.s.length) continue; if (!solid(b) && l && !solid(l) && p.kind !== 'win') l.t = l.t && b.t ? l.t + '\n' + b.t : l.t || b.t; else o.push(b); } if (!o.length || solid(o.at(-1))) o.push({ t: '' }); p.blocks = o; };
 
 /* ---------- saving, by itself, a moment after you stop typing ---------- */
 const status = t => $('saved').textContent = t;
-const serial = p => ({ kind: p.kind, date: p.date, mood: p.mood, doneOn: p.doneOn, createdAt: p.createdAt, updatedAt: p.updatedAt, blocks: p.blocks.filter(b => b.f || b.t).map(b => b.f ? { f: { id: b.f.id, name: b.f.name, kind: b.f.kind, size: b.f.size } } : { t: b.t }) });
+const serial = p => ({ kind: p.kind, date: p.date, mood: p.mood, doneOn: p.doneOn, createdAt: p.createdAt, updatedAt: p.updatedAt, blocks: p.blocks.filter(b => b.f || b.t || (solid(b) && !b.up)).map(b => b.i ? { i: b.i } : b.f ? { f: { id: b.f.id, name: b.f.name, kind: b.f.kind, size: b.f.size } } : 't' in b ? { t: b.t } : b) });
 const hold = (p, on) => { const u = store.get('journal-unsaved', {}); if (on) u[p.id] = serial(p); else delete u[p.id]; store.set('journal-unsaved', u); };
 function changed(p) { p.dirty = true; p.updatedAt = Date.now(); work.set(p.id, p); hold(p, true); if (p === cur) { status('Writing…'); if ($('tear').hidden === !!full(p)) labels(); } clearTimeout(p.timer); p.timer = setTimeout(() => flush(p), 700); }
 async function flush(p) {
@@ -63,7 +64,7 @@ const snap = new ResizeObserver(l => { for (const e of l) e.target.parentNode &&
 let spot = null;
 const caret = (b, n) => { const t = b?.el; if (t) { t.focus({ preventScroll: false }); t.setSelectionRange(n ?? t.value.length, n ?? t.value.length); } };
 function area(b, first) {
-  const p = cur, t = h('textarea', { rows: 1, 'aria-label': p.kind === 'win' ? 'A little win' : 'Write here', placeholder: first ? HINT[p.kind] : null, readonly: ready ? null : '', spellcheck: 'true' }); t.value = b.t; b.el = t;
+  const p = cur, t = h('textarea', { rows: 1, 'aria-label': p.kind === 'win' ? 'A little win' : 'Write here', placeholder: first ? HINT[p.kind] : null, readonly: ready ? null : '', spellcheck: 'true', handwriting: looks.stylus === 'text' ? null : 'false' }); t.value = b.t; b.el = t;
   const near = k => { const l = p.blocks.filter(x => x.el), i = l.indexOf(b) + k; return l[i]; };
   t.onfocus = t.onselect = t.onkeyup = t.onclick = () => { spot = { b, n: t.selectionStart }; };
   t.oninput = () => {
@@ -102,13 +103,14 @@ function taped(b) {
   if (big || f.kind === 'file') media.saved(f.id).then(s => s || urls.has(f.id) ? load() : tell('', h('button', { class: 'text', onclick: load }, 'Get it from Drive, ' + size(f.size)))); else load();
   return fig;
 }
+const p_win = e => cur.kind === 'win' ? h('div', { class: 'win' }, svg(STAR), e) : e;
 function paint() {
   tidy(cur); const box = $('lines'); snap.disconnect(); waiting.clear(); let g = null; const only = cur.blocks.length === 1, els = [];
-  for (const b of cur.blocks) { if (b.f || b.up) { if (!g) { g = h('div'); els.push(h('div', { class: 'stuck' }, g)); snap.observe(g); } g.append(taped(b)); } else { g = null; els.push(area(b, only && !b.t)); } }
+  for (const b of cur.blocks) { if (b.f || b.up) { if (!g) { g = h('div'); els.push(h('div', { class: 'stuck' }, g)); snap.observe(g); } g.append(taped(b)); b.box = g.parentNode; } else if (b.i) { g = null; const d = h('div', { class: 'inkbox' }, b.svg = ink.draw(b.i)), r = h('div', { class: 'stuck' }, d); snap.observe(d); els.push(b.box = p_win(r)); } else { g = null; els.push(b.box = area(b, only && !b.t)); } }
   if (cur.doneOn) els.push(h('div', { class: 'stamp' }, 'It came true', h('small', {}, long(cur.doneOn))));
   box.replaceChildren(...els); box.querySelectorAll('textarea').forEach(fit);
 }
-$('lines').onclick = e => { if (e.target.closest('textarea,figure')) return; const l = cur.blocks.at(-1); if (cur.kind === 'win' && l.t?.trim()) { const n = { t: '' }; cur.blocks.push(n); paint(); caret(n); } else caret(l); };
+$('lines').onclick = e => { if (Date.now() - nib < 700 || e.target.closest('textarea,figure') || (penning && ink.pen().finger)) return; const l = cur.blocks.at(-1); if (cur.kind === 'win' && l.t?.trim()) { const n = { t: '' }; cur.blocks.push(n); paint(); caret(n); } else caret(l); };
 
 function moods() {
   $('moods').hidden = seg !== 'daily';
@@ -122,10 +124,11 @@ function labels() {
 function open(focus, from) {
   const all = build(seg), wishes = seg === 'wish' ? listOf('wish') : null, id = seg === 'wish' ? at.wish || wishes.at(-1)?.id || (at.wish = 'p-wish-' + newId()) : `p-${seg}-${at[seg]}`;
   if (seg === 'wish') at.wish = id;
+  if (cur?.id !== id) past = [], ahead = [];
   cur = all.get(id) || fresh(seg, id, seg === 'wish' ? '' : at[seg]); work.set(id, cur); spot = null;
   labels();
   moods();
-  paint(); if (ready) status(cur.dirty ? 'Writing…' : full(cur) ? 'Saved' : '');
+  paint(); if (penning) tray(); if (ready) status(cur.dirty ? 'Writing…' : full(cur) ? 'Saved' : '');
   if (from) { const l = $('lines'); l.style.setProperty('--from', from * 24 + 'px'); l.classList.remove('go'); void l.offsetWidth; l.classList.add('go'); }
   index(); if (focus && ready) caret(cur.blocks.at(-1));
 }
@@ -138,6 +141,86 @@ function turn(k) {
 $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 const go = (key, focus) => { flush(cur); at[seg] = key; document.body.classList.remove('idx'); open(focus, 1); };
 $('toindex').onclick = () => { document.body.classList.add('idx'); index(); scrollTo(0, 0); }; $('topage').onclick = () => document.body.classList.remove('idx');
+
+/* ---------- writing by hand ---------- */
+// A stylus writes wherever the page is empty, and a finger scrolls. Without a stylus, "Write by hand" lets a finger or the mouse draw.
+let penning = false, nib = 0, wet = null, past = [], ahead = [], apart = false; const room = $('lines'), film = $('wet');
+const GLYPH = { p: '<path d="M4 20l1-5L16 4l4 4L9 19z M14 6l4 4"/>', h: '<path d="M7 14l8-9 5 4-8 9H7z M4 21h9"/>', e: '<path d="M8 19l-4-4L14 5l6 6-8 8z M10 9l6 6 M8 19h12"/>', undo: '<path d="M9 6L4 11l5 5 M4 11h10a5 5 0 0 1 0 10h-2"/>', redo: '<path d="M15 6l5 5-5 5 M20 11H10a5 5 0 0 0 0 10h2"/>' };
+const glyph = k => svg(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPH[k]}</svg>`);
+function tray() {
+  const s = ink.pen(), k = s.tool === 'h' ? 'h' : 'p', tool = (t, name) => h('button', { type: 'button', title: name, 'aria-label': name, 'aria-pressed': String(s.tool === t), onclick() { ink.setPen({ tool: t }); tray(); } }, glyph(t));
+  const act = (g, name, on, fn) => h('button', { type: 'button', title: name, 'aria-label': name, disabled: on ? null : '', onclick: fn }, glyph(g));
+  $('tray').replaceChildren(h('div', {}, tool('p', 'Pen'), tool('h', 'Highlighter'), tool('e', 'Rubber')),
+    s.tool === 'e' ? h('div', {}, h('button', { type: 'button', class: 'text', onclick: rubAll, disabled: cur.blocks.some(b => b.i) ? null : '' }, 'Rub out all')) : h('div', {}, ...(k === 'h' ? ink.MARKS : ink.PENS).map(c => { const d = h('i'); d.style.background = `var(--${k === 'h' ? 'mark' : 'pen'}-${c})`; return h('button', { type: 'button', class: 'hue', 'aria-label': c, 'aria-pressed': String(s.c[k] === c), onclick() { ink.setPen({ c: { ...s.c, [k]: c } }); tray(); } }, d); })),
+    s.tool === 'e' ? null : h('div', {}, ...['Thin', 'Medium', 'Thick'].map((n, i) => { const d = h('i'); d.style.cssText = `width:${[5, 9, 15][i]}px;height:${[5, 9, 15][i]}px;background:currentColor`; return h('button', { type: 'button', class: 'hue', 'aria-label': n, 'aria-pressed': String(s.z[k] === i), onclick() { ink.setPen({ z: { ...s.z, [k]: i } }); tray(); } }, d); })),
+    h('div', {}, act('undo', 'Undo', past.length, () => rewind(past, ahead)), act('redo', 'Redo', ahead.length, () => rewind(ahead, past))),
+    h('div', {}, cur.kind === 'win' && cur.blocks.some(b => b.i) ? h('button', { type: 'button', class: 'text', 'aria-pressed': String(apart), onclick() { apart = !apart; tray(); } }, 'Next win') : null,
+      h('button', { type: 'button', class: 'text', 'aria-pressed': String(s.finger), onclick() { ink.setPen({ finger: !s.finger }); tray(); } }, 'Finger draws'), h('button', { type: 'button', class: 'text', onclick: () => pens(false) }, 'Done')));
+}
+function pens(on) { penning = on; document.body.classList.toggle('penning', on); $('tray').hidden = !on; $('hand').hidden = on; if (on) tray(); else apart = false; }
+$('hand').onclick = () => { if (!ready) return; if (!ink.pen().met) ink.setPen({ finger: true }); document.activeElement?.blur?.(); pens(true); const r = room.getBoundingClientRect(); if (r.top > innerHeight * .6) room.scrollIntoView({ block: 'start' }); };
+
+/* each change remembers the handwriting before and after it */
+const copy = i => i && { ...i, s: [...i.s] };
+function note(p, id, before, after) { past.push({ p, id, before, after }); if (past.length > 200) past.shift(); ahead = []; }
+function rewind(from, to) {
+  const c = from.pop(); if (!c) return; to.push({ p: c.p, id: c.id, before: c.after, after: c.before }); const p = c.p, k = p.blocks.findIndex(b => b.i?.id === c.id);
+  if (!c.before) { if (k >= 0) p.blocks.splice(k, 1); } else if (k >= 0) p.blocks[k].i = copy(c.before); else p.blocks.splice(!solid(p.blocks.at(-1)) && !p.blocks.at(-1).t ? p.blocks.length - 1 : p.blocks.length, 0, { i: copy(c.before) });
+  if (p === cur) { paint(); labels(); } changed(p); tray();
+}
+function rubAll() { for (const b of cur.blocks.filter(b => b.i)) note(cur, b.i.id, copy(b.i), null); cur.blocks = cur.blocks.filter(b => !b.i); paint(); labels(); changed(cur); tray(); }
+
+/** Where the words of a block really end, leaving out the empty space it stretches into. */
+function endOf(l) { if (!l.el) return l.box.getBoundingClientRect().bottom; const c = l.el.style, g = c.flexGrow, m = c.minHeight; c.flexGrow = 0; c.minHeight = 'var(--L)'; const y = l.el.getBoundingClientRect().bottom; c.flexGrow = g; c.minHeight = m; return y; }
+/** Where a stroke that starts here belongs: a stretch of handwriting, 'new' for empty page, or null for typed words and taped-in things. */
+function place(y) {
+  for (const b of cur.blocks) if (b.i) { const r = b.svg.getBoundingClientRect(); if (y >= r.top && y < r.bottom) return b; }
+  const l = cur.blocks.findLast(b => solid(b) || b.t.trim()); if (!l) return 'new'; if (l.i) return y >= l.box.getBoundingClientRect().top ? (apart ? 'new' : l) : null;
+  return y >= endOf(l) - 3 ? 'new' : null;
+}
+/** Page position of a stretch of handwriting, or of the empty space where a new one will go. */
+function origin(b) {
+  if (b?.svg?.isConnected) { const r = b.svg.getBoundingClientRect(); return { x: r.left, y: r.top, k: r.width / b.i.w, w: room.clientWidth - parseFloat(getComputedStyle(room).paddingLeft) }; }
+  const r = room.getBoundingClientRect(), pad = parseFloat(getComputedStyle(room).paddingLeft), l = cur.blocks.findLast(b => solid(b) || b.t.trim()); const y = l ? endOf(l) : r.top;
+  return { x: r.left + pad, y, k: 1, w: r.width - pad };
+}
+const at_ = (e, o) => [(e.clientX - o.x) / o.k, (e.clientY - o.y) / o.k, e.pointerType === 'pen' ? e.pressure || .3 : .5];
+room.addEventListener('pointerdown', e => {
+  const pencil = e.pointerType === 'pen'; if (!ready || (pencil && looks.stylus === 'text')) return;
+  if (pencil) { nib = Date.now(); if (!ink.pen().met) ink.setPen({ met: true, finger: false }); }
+  if (wet) { if (!pencil && wet.type === 'touch') dry(); return; }
+  if (!pencil && !(penning && ink.pen().finger && e.isPrimary && !(e.button > 0))) return; if (e.target.closest('figure,button,a')) return;
+  const b = place(e.clientY); if (!b) return; e.preventDefault(); if (document.activeElement?.closest?.('#lines')) document.activeElement.blur(); if (!penning) pens(true);
+  const s = ink.pen(), rub = s.tool === 'e' || !!(e.buttons & 34), k = s.tool === 'h' ? 'h' : 'p'; if (rub && b === 'new') return;
+  wet = { id: e.pointerId, type: e.pointerType, p: cur, b: b === 'new' ? null : b, rub, k, c: s.c[k], z: ink.WIDE[k][s.z[k]], pts: [], was: b === 'new' ? null : copy(b.i), base: null }; composing = true; try { room.setPointerCapture(e.pointerId); } catch {}
+  film.width = innerWidth * devicePixelRatio; film.height = innerHeight * devicePixelRatio; film.style.color = `var(${ink.tone(wet)})`; wet.tone = getComputedStyle(film).color; trace(e);
+});
+function trace(e) {
+  const o = wet.o = origin(wet.b); for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
+    const q = at_(v, o), l = wet.pts.at(-1);
+    if (wet.rub) { for (const s of ink.touched(wet.b.i, q[0], q[1], 9 / o.k)) { wet.b.i.s.splice(wet.b.i.s.indexOf(s), 1); wet.b.svg.querySelector(`[data-n="${s.n}"]`)?.remove(); wet.hit = true; } }
+    else if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) > .6) wet.pts.push(l ? [l[0] + (q[0] - l[0]) * .72, l[1] + (q[1] - l[1]) * .72, q[2]] : q);
+  }
+  if (!wet.rub && !wet.due) wet.due = requestAnimationFrame(show_);
+}
+function show_() { if (!wet) return; wet.due = 0; const x = film.getContext('2d'), o = wet.o, d = devicePixelRatio; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, film.width, film.height); x.setTransform(d * o.k, 0, 0, d * o.k, d * o.x, d * o.y); x.globalAlpha = wet.k === 'h' ? .55 : 1; x.fillStyle = wet.tone; x.fill(new Path2D(ink.shape(wet.pts, wet.z, wet.k === 'h'))); }
+function dry() { if (wet?.due) cancelAnimationFrame(wet.due); wet = null; composing = false; film.width = 0; }
+room.addEventListener('pointermove', e => { if (e.pointerType === 'pen') nib = Date.now(); if (wet?.id === e.pointerId) { e.preventDefault(); trace(e); } });
+function lift(e) {
+  if (wet?.id !== e.pointerId) return; if (e.pointerType === 'pen') nib = Date.now(); const w = wet, p = w.p; if (e.type === 'pointerup') trace(e); else if (e.pointerType === 'pen') room.style.touchAction = 'none';
+  if (p !== cur || (e.type === 'pointercancel' && w.pts.length < 9 && !w.hit)) return dry();
+  if (w.rub) { if (w.hit) { const i = w.b.i; note(p, i.id, w.was, i.s.length ? copy(i) : null); if (!i.s.length) paint(); labels(); changed(p); tray(); } return dry(); }
+  const s = { n: newId(), k: w.k, c: w.c, z: w.z, p: ink.encode(w.pts) }; let b = w.b; const made = !b, wide = Math.round(w.o.w);
+  if (made) { b = { i: { id: newId(), w: wide, h: LH, s: [] } }; const l = p.blocks.at(-1); p.blocks.splice(l && !solid(l) && !l.t.trim() ? p.blocks.length - 1 : p.blocks.length, 0, b); apart = false; }
+  const i = b.i; if (!made && w.o.k > .995 && wide > i.w) i.w = wide; i.s.push(s); i.h = Math.max(i.h, Math.ceil((ink.lowest({ s: [s] }) + 4) / LH) * LH);
+  if (made) { paint(); labels(); } else { ink.fitTo(b.svg, i); ink.add(b.svg, s); } note(p, i.id, w.was, copy(i)); dry(); changed(p); tray();
+}
+room.addEventListener('pointerup', lift); room.addEventListener('pointercancel', lift);
+/* the pen must not scroll the page or open the keyboard, and a resting palm must not either */
+let two = 0; room.addEventListener('touchstart', e => { if (wet || Date.now() - nib < 500) e.preventDefault(); if (e.touches.length === 2) { if (wet?.type === 'touch') dry(); two = e.touches[0].clientY + e.touches[1].clientY; } }, { passive: false });
+room.addEventListener('touchmove', e => { if (wet) e.preventDefault(); else if (penning && ink.pen().finger && e.touches.length === 2) { const y = e.touches[0].clientY + e.touches[1].clientY; scrollBy(0, (two - y) / 2); two = y; } }, { passive: false });
+room.addEventListener('contextmenu', e => { if (wet || Date.now() - nib < 900) e.preventDefault(); });
+addEventListener('keydown', e => { if (penning && (e.ctrlKey || e.metaKey) && !e.target.closest('textarea,input') && /^[zy]$/i.test(e.key)) { e.preventDefault(); /y/i.test(e.key) || e.shiftKey ? rewind(ahead, past) : rewind(past, ahead); } });
 
 /* ---------- toast ---------- */
 let toastT;
@@ -195,7 +278,7 @@ $('tear').onclick = async () => {
 };
 $('true').onclick = () => {
   const p = cur; p.doneOn = p.doneOn ? '' : today(); paint(); labels(); changed(p); index();
-  if (p.doneOn) toast('It came true.', 'Write it in little wins', () => { const id = 'p-win-' + today(), w = build('win').get(id) || fresh('win', id, today()); w.blocks = [...w.blocks.filter(b => b.f || b.up || b.t), { t: 'It came true: ' + (words(p)[0] || 'a wish of mine').split('\n')[0] }]; changed(w); toast('Written in today’s little wins.', '', null, 3000); });
+  if (p.doneOn) toast('It came true.', 'Write it in little wins', () => { const id = 'p-win-' + today(), w = build('win').get(id) || fresh('win', id, today()); w.blocks = [...w.blocks.filter(b => solid(b) || b.t), { t: 'It came true: ' + (words(p)[0] || 'a wish of mine').split('\n')[0] }]; changed(w); toast('Written in today’s little wins.', '', null, 3000); });
 };
 
 /* ---------- index page ---------- */
@@ -224,12 +307,12 @@ function drawIndex() {
     let s = 0, d = has.has(t) ? t : plus(t, -1); while (has.has(d)) s++, d = plus(d, -1);
     $('say').textContent = !ready ? '' : s > 1 ? `Written ${s} days in a row.` : s ? '' : 'Tap any day to turn to its page.';
   } else if (seg === 'win') {
-    const n = all.filter(p => p.date.slice(0, 7) === t.slice(0, 7)).reduce((a, p) => a + words(p).length, 0), sum = all.reduce((a, p) => a + words(p).length, 0);
+    const n = all.filter(p => p.date.slice(0, 7) === t.slice(0, 7)).reduce((a, p) => a + tally(p), 0), sum = all.reduce((a, p) => a + tally(p), 0);
     top.replaceChildren(h('h2', {}, count(n, 'little win', 'little wins') + ' this month'), svg(jar(n))); $('say').textContent = !ready ? '' : sum > n ? `${sum} since you started.` : n ? '' : 'Write one on the page and a marble drops in.';
   } else { const n = all.filter(p => p.doneOn).length; top.replaceChildren(h('h2', {}, 'My sky'), svg(sky(all))); $('say').textContent = !ready ? '' : !all.length ? 'Each page you write lights a star.' : count(all.length - n, 'star', 'stars') + ' still waiting' + (n ? `, ${n} came true.` : '.'); }
   const hit = all.filter(p => !q || (words(p).join(' ') + ' ' + p.blocks.map(b => b.f?.name || '').join(' ') + (p.date ? ' ' + nice(p.date) : '')).toLowerCase().includes(q)), show = seg === 'wish' ? hit : hit.slice(0, q ? 60 : 8);
   $('find').hidden = !all.length;
-  $('toc').replaceChildren(...show.map(p => { const w = words(p), i = q ? w.join(' ').toLowerCase().indexOf(q) : 0, txt = w.join(' ').replace(/\s+/g, ' '); return h('li', {}, h('button', { 'aria-current': p.id === cur?.id ? 'page' : null, onclick: () => go(seg === 'wish' ? p.id : p.date) }, seg === 'wish' ? h('b', { class: p.doneOn ? 'st' : '' }, p.doneOn ? '★ true' : 'p. ' + (all.indexOf(p) + 1)) : h('b', {}, short(p.date)), h('span', {}, (i > 24 ? '…' + txt.slice(i - 16) : txt).slice(0, 120) || (p.blocks.some(b => b.f) ? count(p.blocks.filter(b => b.f).length, 'thing', 'things') + ' taped in' : MOODS[p.mood]?.[0] || '')))); }), ...(q && !show.length ? [h('li', {}, 'Nothing with that word yet.')] : []));
+  $('toc').replaceChildren(...show.map(p => { const w = words(p), i = q ? w.join(' ').toLowerCase().indexOf(q) : 0, txt = w.join(' ').replace(/\s+/g, ' '); return h('li', {}, h('button', { 'aria-current': p.id === cur?.id ? 'page' : null, onclick: () => go(seg === 'wish' ? p.id : p.date) }, seg === 'wish' ? h('b', { class: p.doneOn ? 'st' : '' }, p.doneOn ? '★ true' : 'p. ' + (all.indexOf(p) + 1)) : h('b', {}, short(p.date)), h('span', {}, (i > 24 ? '…' + txt.slice(i - 16) : txt).slice(0, 120) || (p.blocks.some(b => b.i) ? 'Written by hand' : p.blocks.some(b => b.f) ? count(p.blocks.filter(b => b.f).length, 'thing', 'things') + ' taped in' : MOODS[p.mood]?.[0] || '')))); }), ...(q && !show.length ? [h('li', {}, 'Nothing with that word yet.')] : []));
   $('backup').hidden = !docs.size;
 }
 $('find').oninput = index;
@@ -255,7 +338,7 @@ addEventListener('hashchange', () => { const s = fromHash() || 'daily'; if (s !=
 
 /* ---------- copies ---------- */
 $('backup').onclick = async () => {
-  const part = (s, name) => { const l = listOf(s); if (s !== 'wish') l.reverse(); return l.length ? `# ${name}\n\n` + l.map((p, i) => `## ${p.date ? nice(p.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Page ' + (i + 1)}\n` + (p.mood != null ? `Mood: ${MOODS[p.mood][0]}\n` : '') + (p.doneOn ? `Came true: ${long(p.doneOn)}\n` : '') + '\n' + p.blocks.filter(b => b.f || b.t).map(b => b.f ? `[${b.f.name}]` : s === 'win' ? '- ' + b.t.replace(/\n/g, '\n  ') : b.t).join('\n') + '\n').join('\n') : ''; };
+  const part = (s, name) => { const l = listOf(s); if (s !== 'wish') l.reverse(); return l.length ? `# ${name}\n\n` + l.map((p, i) => `## ${p.date ? nice(p.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Page ' + (i + 1)}\n` + (p.mood != null ? `Mood: ${MOODS[p.mood][0]}\n` : '') + (p.doneOn ? `Came true: ${long(p.doneOn)}\n` : '') + '\n' + p.blocks.filter(b => solid(b) || b.t).map(b => b.f ? `[${b.f.name}]` : solid(b) ? '[handwriting]' : s === 'win' ? '- ' + b.t.replace(/\n/g, '\n  ') : b.t).join('\n') + '\n').join('\n') : ''; };
   const text = [part('daily', 'Daily update'), part('win', 'Little wins'), part('wish', 'Manifestation')].filter(Boolean).join('\n'), u = URL.createObjectURL(new Blob([text], { type: 'text/plain' })), a = h('a', { href: u, download: 'My journal ' + today() + '.txt' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000);
 };
 
@@ -298,7 +381,7 @@ if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.contro
 const dot = c => { const e = h('span', { class: 'dot' }); e.style.background = c; return e; };
 function choices() {
   const group = (id, key, all, make) => $('o-' + id).replaceChildren(...Object.entries(all).map(([k, v]) => { const b = h('button', { type: 'button', 'aria-pressed': String(looks[key] === k), onclick: async () => { await change({ [key]: k }); choices(); $('o-' + id).querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); } }, ...[make(v, k)].flat()); if (key === 'font') b.style.fontFamily = v[1]; return b; }));
-  group('font', 'font', FONTS, v => v[0]); group('size', 'size', SIZES, v => v[0]); group('page', 'page', PAGES, v => v); group('mode', 'mode', MODES, (v, k) => k === 'auto' && !matchMedia('(pointer:coarse)').matches ? 'Same as computer' : v);
+  group('font', 'font', FONTS, v => v[0]); group('size', 'size', SIZES, v => v[0]); group('page', 'page', PAGES, v => v); group('stylus', 'stylus', STYLUS, v => v); group('mode', 'mode', MODES, (v, k) => k === 'auto' && !matchMedia('(pointer:coarse)').matches ? 'Same as computer' : v);
   const dark = getComputedStyle(document.documentElement).colorScheme === 'dark' || (looks.mode === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches);
   group('ink', 'ink', INKS, v => [dot(v[dark ? 2 : 1]), v[0]]); group('paper', 'paper', PAPERS, v => [dot(v[dark ? 3 : 1]), v[0]]); group('cover', 'cover', COVERS, v => v[1] ? [dot(v[1].split('|')[dark ? 1 : 0]), v[0]] : v[0]);
   const own = looks.ink?.[0] === '#', pick = h('input', { type: 'color', 'aria-label': 'Your own ink colour', onchange: async e => { await change({ ink: e.target.value }); choices(); } }); pick.value = own ? looks.ink : '#1b3272'; $('o-ink').append(h('label', { class: own ? 'on' : '' }, pick, 'My own'));
@@ -322,7 +405,7 @@ lock.onForgot(async how => {
   const n = await unsent(); $('wipesay').textContent = (n ? `Careful: ${count(n, 'page or file has', 'pages or files have')} not been saved to Google Drive yet and will be lost for good. ` : 'Everything on this device is also in your Google Drive. ') + 'This removes the journal, its PIN and its Drive connection from this device. To bring your pages back, open your set-up link again and connect to Drive.'; $('wipe').showModal();
 });
 $('wipeno').onclick = () => $('wipe').close(); $('wipeyes').onclick = async () => { $('wipeyes').disabled = true; for (const p of work.values()) { clearTimeout(p.timer); p.torn = true; } await wipe(); location.replace(appUrl); };
-onLook(() => { if (cur) document.querySelectorAll('#lines textarea').forEach(fit); snap.disconnect(); document.querySelectorAll('.stuck>div').forEach(e => snap.observe(e)); });
+onLook(() => { if (penning) tray(); if (cur) document.querySelectorAll('#lines textarea').forEach(fit); snap.disconnect(); document.querySelectorAll('.stuck>div').forEach(e => snap.observe(e)); });
 
 /* ---------- opening the journal ---------- */
 await apply(); if (lock.isOn()) { const opened = lock.shut(); document.body.classList.remove('wait'); await opened; } else document.body.classList.remove('wait');

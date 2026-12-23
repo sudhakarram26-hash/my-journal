@@ -6,6 +6,8 @@ export const FONTS = {
 };
 export const SIZES = { s: ['Small', 30, .88], m: ['Medium', 34, 1], l: ['Large', 40, 1.2], x: ['Extra large', 48, 1.45] };
 export const PAGES = { ruled: 'Ruled', dotted: 'Dotted', squared: 'Squared', plain: 'Plain' };
+export const STYLUS = { ink: 'Writes by hand', text: 'Turns into typing' };
+const MARKERS = { yellow: ['#ffe45c', '#7d6a10'], pink: ['#ffb8d2', '#8a3f5e'], mint: ['#a9ecc0', '#2f6e4a'], sky: ['#aadcff', '#2f5f86'] };
 export const MODES = { auto: 'Same as phone', light: 'Light', dark: 'Dark' };
 // name: [label, in light mode, in dark mode]
 export const INKS = { blue: ['Blue', '#1b3272', '#dbe4ff'], black: ['Black', '#26232b', '#f1edf5'], green: ['Green', '#1c5a3a', '#bfe8cd'], purple: ['Purple', '#5a2a86', '#e3cbfa'], red: ['Red', '#9a1f2c', '#ffc4c4'], teal: ['Teal', '#0d5a66', '#b4e6ec'], brown: ['Brown', '#633a1c', '#eed3bb'] };
@@ -18,7 +20,7 @@ export const COVERS = {
   forest: ['Forest', '#8cc9a1|#1d4632', '#1d5c3b|#0e2a1c', '#1d5c3b|#a5e0ba', '#d9f0c8|#3c5a2c', '#0b2c1b|#f0fff5'], rose: ['Rose', '#f5a9bf|#6a2a40', '#a12a55|#3a1022', '#a12a55|#ffb3cc', '#ffdbe6|#6b3046', '#3d0a1e|#fff0f5'],
   mustard: ['Mustard', '#f3c64b|#5c460f', '#7a5600|#2f2304', '#7a5600|#f7d77c', '#ffeeb0|#5e4a14', '#332400|#fff8e2'], slate: ['Slate', '#aab4c0|#2f363f', '#37424f|#171b20', '#37424f|#c6d2df', '#e2e8ef|#46505c', '#161c23|#f3f6f9']
 };
-const START = { font: 'kalam', size: 'm', page: 'ruled', mode: 'auto', ink: 'blue', paper: 'white', cover: 'tabs', margin: true, rings: true };
+const START = { font: 'kalam', size: 'm', page: 'ruled', mode: 'auto', ink: 'blue', paper: 'white', cover: 'tabs', stylus: 'ink', margin: true, rings: true };
 export let look = { ...START }; try { look = { ...START, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 
 const lum = h => { const c = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
@@ -32,6 +34,7 @@ export let line = 34;
 export async function apply() {
   const r = document.documentElement, s = r.style, b = document.body, F = FONTS[has(FONTS, look.font, 'kalam')], Z = SIZES[has(SIZES, look.size, 'm')], P = PAPERS[has(PAPERS, look.paper, 'white')], C = COVERS[has(COVERS, look.cover, 'tabs')];
   const ink = look.ink?.[0] === '#' ? [0, look.ink, look.ink] : INKS[has(INKS, look.ink, 'blue')], two = (a, z) => `light-dark(${a},${z})`;
+  for (const k in INKS) s.setProperty('--pen-' + k, two(readable(INKS[k][1], P[1]), readable(INKS[k][2], P[3]))); for (const k in MARKERS) s.setProperty('--mark-' + k, two(...MARKERS[k]));
   look.mode === 'auto' ? r.removeAttribute('data-theme') : r.dataset.theme = look.mode;
   s.setProperty('--font', F[1]); s.setProperty('--ui', F[3] || 1); s.setProperty('--write', Math.round(F[2] * Z[2]) + 'px'); s.setProperty('--line', (line = Z[1]) + 'px');
   s.setProperty('--paper', two(P[1], P[3])); s.setProperty('--rule', two(P[2], P[4])); s.setProperty('--pen', two(readable(ink[1], P[1]), readable(ink[2], P[3])));
